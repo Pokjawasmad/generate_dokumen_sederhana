@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate RKE</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Times+New+Roman:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0d3b1e, #1a5a32, #0d3b1e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 950px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #1a5a32, #2d8f4e, #1a5a32);
+        }
+
+        .header-title {
+            text-align: center;
+            color: #1a5a32;
+            font-family: 'Times New Roman', serif;
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .header-subtitle {
+            text-align: center;
+            color: #2d6a4f;
+            font-weight: 300;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            color: #1a4d2e;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .form-group label .required {
+            color: #e74c3c;
+            margin-left: 3px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px 16px;
+            border: 2px solid #d4e8d4;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: white;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #1a5a32;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(26, 90, 50, 0.1);
+        }
+
+        .form-group select[multiple] {
+            height: auto;
+            min-height: 120px;
+            padding: 8px;
+        }
+
+        .form-group select[multiple] option {
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin: 2px 0;
+            cursor: pointer;
+        }
+
+        .form-group select[multiple] option:hover {
+            background: #1a5a32;
+            color: white;
+        }
+
+        .form-group select[multiple] option:checked {
+            background: #1a5a32;
+            color: white;
+        }
+
+        .form-group .helper-text {
+            font-size: 0.75rem;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn-proses {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #1a5a32, #2d8f4e);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            letter-spacing: 1px;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .btn-proses:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(26, 90, 50, 0.4);
+        }
+
+        .btn-proses:active {
+            transform: scale(0.97);
+        }
+
+        .btn-proses i {
+            margin-right: 10px;
+        }
+
+        /* Modal API Key */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+            animation: slideIn 0.4s ease;
+            position: relative;
+        }
+
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #1a5a32, #2d8f4e);
+            border-radius: 20px 20px 0 0;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-60px) scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            color: #1a5a32;
+            margin-bottom: 12px;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.5rem;
+        }
+
+        .modal-content p {
+            color: #555;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #d4e8d4;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-content input:focus {
+            border-color: #1a5a32;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(26, 90, 50, 0.1);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .modal-buttons button {
+            padding: 10px 28px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .btn-ok {
+            background: linear-gradient(135deg, #1a5a32, #2d8f4e);
+            color: white;
+        }
+
+        .btn-ok:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(26, 90, 50, 0.3);
+        }
+
+        .btn-batal {
+            background: #e8e8e8;
+            color: #333;
+        }
+
+        .btn-batal:hover {
+            background: #d5d5d5;
+        }
+
+        /* Loading Animation */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 59, 30, 0.92);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loader-container {
+            text-align: center;
+        }
+
+        .loader-ring {
+            width: 80px;
+            height: 80px;
+            border: 5px solid rgba(255, 255, 255, 0.15);
+            border-top: 5px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: white;
+            margin-top: 25px;
+            font-size: 1.2rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .loading-progress {
+            margin-top: 15px;
+            width: 220px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .loading-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            border-radius: 2px;
+            animation: progress 2.8s ease-in-out forwards;
+        }
+
+        @keyframes progress {
+            0% { width: 0%; }
+            20% { width: 15%; }
+            40% { width: 35%; }
+            60% { width: 60%; }
+            80% { width: 82%; }
+            100% { width: 100%; }
+        }
+
+        .loading-ai {
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 12px;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+        }
+
+        .loading-status {
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Output Page */
+        .output-page {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-top: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .output-page.active {
+            display: block;
+            animation: fadeInUp 0.7s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(35px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e8f0e8;
+        }
+
+        .btn-download {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #1a5a32, #2d8f4e);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Roboto', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(26, 90, 50, 0.3);
+        }
+
+        .btn-download-word {
+            background: linear-gradient(135deg, #2b5797, #1a3a6b);
+        }
+
+        .btn-download-word:hover {
+            box-shadow: 0 8px 25px rgba(43, 87, 151, 0.3);
+        }
+
+        .btn-back {
+            padding: 12px 35px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .btn-back:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* ===== PRINT / TEMPLATE STYLES ===== */
+        .print-area {
+            font-family: 'Times New Roman', 'Roboto', serif;
+            padding: 10px 5px;
+            color: #1a1a1a;
+        }
+
+        .print-area .rke-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .print-area .rke-subtitle {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .print-area .rke-subtitle-2 {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .print-area .rke-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 13px;
+        }
+
+        .print-area .rke-table td {
+            border: 1px solid #1a1a1a;
+            padding: 8px 12px;
+            vertical-align: top;
+            line-height: 1.5;
+        }
+
+        .print-area .rke-table .label-cell {
+            font-weight: 600;
+            width: 22%;
+            background-color: #f5faf5;
+            white-space: nowrap;
+        }
+
+        .print-area .rke-table .value-cell {
+            width: 78%;
+        }
+
+        .print-area .rke-table .value-cell-ai {
+            font-style: italic;
+            color: #2d6a4f;
+        }
+
+        .print-area .rke-table .materi-list {
+            padding-left: 18px;
+            margin: 4px 0;
+            list-style-type: disc;
+        }
+
+        .print-area .rke-table .materi-list li {
+            margin-bottom: 2px;
+        }
+
+        /* Alur Pembelajaran Table */
+        .print-area .alur-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .print-area .alur-table th {
+            border: 1px solid #1a1a1a;
+            padding: 8px 12px;
+            background-color: #1a5a32;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .print-area .alur-table td {
+            border: 1px solid #1a1a1a;
+            padding: 8px 12px;
+            vertical-align: top;
+            line-height: 1.6;
+        }
+
+        .print-area .alur-table .no-col {
+            width: 8%;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .print-area .alur-table .aktivitas-col {
+            width: 20%;
+            font-weight: 600;
+        }
+
+        .print-area .alur-table .keterangan-col {
+            width: 72%;
+        }
+
+        .print-area .signature-area {
+            margin-top: 35px;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 10px;
+        }
+
+        .print-area .signature-block {
+            text-align: center;
+            min-width: 180px;
+        }
+
+        .print-area .signature-block .sign-line {
+            margin-top: 50px;
+            border-top: 1px solid #1a1a1a;
+            padding-top: 5px;
+            font-weight: 600;
+        }
+
+        .print-area .signature-block .nip-line {
+            font-size: 12px;
+            color: #333;
+        }
+
+        .print-area .tanggal {
+            text-align: right;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .print-area .divider-line {
+            border-top: 2px dashed #1a5a32;
+            margin: 8px 0;
+        }
+
+        .print-area .ai-generated {
+            background: #f0f7f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-style: italic;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .header-title {
+                font-size: 1.6rem;
+            }
+
+            .print-area .rke-table td,
+            .print-area .alur-table td,
+            .print-area .alur-table th {
+                padding: 6px 8px;
+                font-size: 11px;
+            }
+
+            .print-area .signature-area {
+                flex-direction: column;
+                gap: 30px;
+                align-items: center;
+            }
+
+            .modal-content {
+                padding: 25px;
+            }
+
+            .print-area .rke-table .label-cell {
+                white-space: normal;
+                width: 30%;
+            }
+            .print-area .rke-table .value-cell {
+                width: 70%;
+            }
+        }
+
+        @media print {
+            body {
+                background: white !important;
+                padding: 0.5cm !important;
+            }
+            .container {
+                box-shadow: none !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+            }
+            .container::before {
+                display: none !important;
+            }
+            .btn-proses, .btn-download, .btn-back, .modal, .loading-overlay,
+            .header-title, .header-subtitle, .output-actions,
+            #ekskulForm {
+                display: none !important;
+            }
+            .output-page {
+                display: block !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                animation: none !important;
+            }
+            .print-area {
+                padding: 0 !important;
+            }
+            .print-area .rke-table td,
+            .print-area .alur-table td,
+            .print-area .alur-table th {
+                border-color: #000 !important;
+            }
+            .print-area .alur-table th {
+                background-color: #1a5a32 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .print-area .rke-table .label-cell {
+                background-color: #f5faf5 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .print-area .ai-generated {
+                background: #f0f7f0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+
+        /* Scroll untuk output */
+        .output-scroll {
+            max-height: 80vh;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .output-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .output-scroll::-webkit-scrollbar-track {
+            background: #f0f5f0;
+            border-radius: 3px;
+        }
+
+        .output-scroll::-webkit-scrollbar-thumb {
+            background: #1a5a32;
+            border-radius: 3px;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1a5a32;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 3000;
+            display: none;
+            animation: slideUp 0.5s ease;
+            max-width: 350px;
+        }
+
+        .notification.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .notification i {
+            margin-right: 10px;
+        }
+
+        /* Selected tags for multiple select */
+        .selected-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .selected-tags .tag {
+            background: #1a5a32;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .selected-tags .tag i {
+            cursor: pointer;
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .selected-tags .tag i:hover {
+            opacity: 1;
+        }
+
+        /* Error state for API */
+        .api-error {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .api-error.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notifMessage">Proses berhasil!</span>
+    </div>
+
+    <div class="container" id="appContainer">
+        <!-- Header -->
+        <h1 class="header-title">GENERATE RENCANA KERJA EKSTRAKURIKULER</h1>
+        <p class="header-subtitle"></i>anangmaulana02@pokjawasmad_2026_</p>
+
+        <!-- Form Input -->
+        <form id="ekskulForm">
+            <div class="form-group">
+                <label>Nama Ekstrakurikuler <span class="required">*</span></label>
+                <input type="text" id="namaEkskul" placeholder="Contoh: Paskibra, Rohis, Pramuka" required>
+            </div>
+
+            <div class="form-group">
+                <label>Nama Madrasah <span class="required">*</span></label>
+                <input type="text" id="namaMadrasah" placeholder="Nama Madrasah" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Kepala Madrasah <span class="required">*</span></label>
+                    <input type="text" id="kepalaMadrasah" placeholder="Nama Kepala Madrasah" required>
+                </div>
+                <div class="form-group">
+                    <label>NIP Kepala Madrasah <span class="required">*</span></label>
+                    <input type="text" id="nipKepala" placeholder="NIP Kepala Madrasah" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nama Pembina / Koordinator <span class="required">*</span></label>
+                    <input type="text" id="namaPembina" placeholder="Nama Pembina / Koordinator" required>
+                </div>
+                <div class="form-group">
+                    <label>NIP Pembina / Koordinator <span class="required">*</span></label>
+                    <input type="text" id="nipPembina" placeholder="NIP Pembina / Koordinator" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Tema KBC <span class="required">*</span></label>
+                    <select id="temaKbc">
+                    <option value="--- Pilih Tema ---">---Pilih Tema---</option>
+                        <option value="Cinta kepada Tuhan dan Rasul-Nya">Cinta kepada Tuhan dan Rasul-Nya</option>
+                        <option value="Cinta kepada Diri dan Sesama">Cinta kepada Diri dan Sesama</option>
+                        <option value="Cinta kepada Ilmu Pengetahuan">Cinta kepada Ilmu Pengetahuan</option>
+                        <option value="Cinta kepada Lingkungan">Cinta kepada Lingkungan</option>
+                        <option value="Cinta kepada Bangsa dan Negeri">Cinta kepada Bangsa dan Negeri</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Praktik Pedagogik <span class="required">*</span></label>
+                    <select id="praktikPedagogik" multiple>
+                        <option value="CTL (Contextual Teaching and Learning)">CTL (Contextual Teaching and Learning)</option>
+                        <option value="Inkuiri">Inkuiri</option>
+                        <option value="Discovery Learning (DL)">Discovery Learning (DL)</option>
+                        <option value="Problem Based Learning (PBL)">Problem Based Learning (PBL)</option>
+                        <option value="Project Based Learning (PjBL)">Project Based Learning (PjBL)</option>
+                        <option value="Challenge Based Learning (CBL)">Challenge Based Learning (CBL)</option>
+                        <option value="Case Based Learning (CBL)">Case Based Learning (CBL)</option>
+                        <option value="Cooperative Learning (CL)">Cooperative Learning (CL)</option>
+                        <option value="Collaborative Learning (CoL)">Collaborative Learning (CoL)</option>
+                        <option value="Differentiated Learning">Differentiated Learning</option>
+                        <option value="Experiential Learning (EL)">Experiential Learning (EL)</option>
+                        <option value="Reflective Learning (RL)">Reflective Learning (RL)</option>
+                        <option value="STEAM">STEAM</option>
+                        <option value="Blended Learning">Blended Learning</option>
+                    </select>
+                    <div class="helper-text">Tekan Ctrl (Windows) atau Cmd (Mac) untuk memilih lebih dari satu</div>
+                    <div class="selected-tags" id="selectedTags"></div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-proses" id="btnProses">
+                <i class="fas fa-cogs"></i> Proses RKE
+            </button>
+        </form>
+
+        <!-- Output Area -->
+        <div class="output-page" id="outputPage">
+            <div class="output-scroll" id="outputScroll">
+                <div class="print-area" id="outputContent">
+                    <!-- Dinamis oleh JS -->
+                </div>
+            </div>
+            <div class="output-actions">
+                <button class="btn-back" id="btnBack"><i class="fas fa-arrow-left"></i> Kembali</button>
+                <button class="btn-download btn-download-word" id="btnDownloadWord"><i class="fas fa-file-word"></i> Unduh Word</button>
+                <button class="btn-download" id="btnDownloadPdf"><i class="fas fa-file-pdf"></i> Unduh PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal API Key -->
+    <div class="modal" id="apiModal">
+        <div class="modal-content">
+            <h2><i class="fas fa-key" style="color: #1a5a32; margin-right: 10px;"></i>Verifikasi API Key</h2>
+            <p>Silakan masukkan <strong>API Key Groq</strong> Anda untuk melanjutkan proses pembuatan Rencana Kegiatan Ekstrakurikuler (RKE) dengan AI.</p>
+            <input type="password" id="apiKeyInput" placeholder="Masukkan API Key Groq Anda" required>
+            <div class="api-error" id="apiError">API Key tidak valid. Silakan periksa kembali.</div>
+            <div class="modal-buttons">
+                <button class="btn-batal" id="btnBatal"><i class="fas fa-times"></i> Batal</button>
+                <button class="btn-ok" id="btnOk"><i class="fas fa-check"></i> OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader-container">
+            <div class="loader-ring"></div>
+            <div class="loading-text">Memproses RKE dengan AI...</div>
+            <div class="loading-status" id="loadingStatus">⏳ Menghubungi API Groq...</div>
+            <div class="loading-progress">
+                <div class="loading-progress-bar"></div>
+            </div>
+            <div class="loading-ai">🤖 Menggunakan Kecerdasan Buatan</div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('ekskulForm');
+            const btnProses = document.getElementById('btnProses');
+            const apiModal = document.getElementById('apiModal');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const outputPage = document.getElementById('outputPage');
+            const outputContent = document.getElementById('outputContent');
+            const btnBack = document.getElementById('btnBack');
+            const btnDownloadPdf = document.getElementById('btnDownloadPdf');
+            const btnDownloadWord = document.getElementById('btnDownloadWord');
+            const btnOk = document.getElementById('btnOk');
+            const btnBatal = document.getElementById('btnBatal');
+            const apiKeyInput = document.getElementById('apiKeyInput');
+            const notification = document.getElementById('notification');
+            const notifMessage = document.getElementById('notifMessage');
+            const praktikPedagogik = document.getElementById('praktikPedagogik');
+            const selectedTags = document.getElementById('selectedTags');
+            const apiError = document.getElementById('apiError');
+            const loadingStatus = document.getElementById('loadingStatus');
+
+            // Konfigurasi Groq
+            const GROQ_MODEL = 'mixtral-8x7b-32768'; // atau 'llama3-70b-8192', 'gemma2-9b-it'
+
+            let formData = {};
+
+            // Data Materi KBC berdasarkan tema
+            const materiKBC = {
+                'Cinta kepada Tuhan dan Rasul-Nya': [
+                    'Keimanan dan ketakwaan kepada Allah SWT',
+                    'Mengenal Asmaul Husna dan meneladani sifat-Nya',
+                    'Ibadah sebagai wujud cinta: salat, doa, zikir, tadarus Al-Qur\'an',
+                    'Sirah Nabawiyah dan keteladanan Rasulullah saw.',
+                    'Meneladani sifat mulia Rasul: jujur, amanah, lemah lembut',
+                    'Hadis-hadis tentang cinta dan akhlak mulia'
+                ],
+                'Cinta kepada Diri dan Sesama': [
+                    'Akhlak terpuji: syukur, sabar, tawakal, berilmu, kreatif',
+                    'Menjaga kebersihan, kesehatan, dan keselamatan diri',
+                    'Menghindari akhlak tercela: hasad, ghibah, putus asa',
+                    'Adab kepada orang tua, guru, saudara, tetangga, dan teman',
+                    'Ukhuwah Islamiyah dan ukhuwah insaniyah',
+                    'Menghindari perilaku menyimpang: narkoba, perundungan, dll.'
+                ],
+                'Cinta kepada Ilmu Pengetahuan': [
+                    'Ilmu sebagai cahaya dan amanah dari Allah',
+                    'Menuntut ilmu sebagai ibadah',
+                    'Metode belajar efektif dan adab menuntut ilmu',
+                    'Literasi Al-Qur\'an, sains, dan budaya baca-tulis',
+                    'Inovasi dan kreativitas dalam pembelajaran',
+                    'Menghargai proses belajar dan hasil karya'
+                ],
+                'Cinta kepada Lingkungan': [
+                    'Islam sebagai rahmatan lil \'alamin',
+                    'Larangan merusak lingkungan (QS. Al-A\'raf: 56, Ar-Rum: 41)',
+                    'Praktik menjaga kebersihan (thaharah) dan hemat energi',
+                    'Program peduli lingkungan: daur ulang, penghijauan, biopori',
+                    'Menjaga keseimbangan ekosistem dan keanekaragaman hayati'
+                ],
+                'Cinta kepada Bangsa dan Negeri': [
+                    'Konsep hubbul wathan minal iman',
+                    'Menghormati simbol negara: bendera, lagu kebangsaan, Pancasila',
+                    'Menghargai keragaman suku, budaya, dan agama',
+                    'Menjaga persatuan dan kedaulatan NKRI',
+                    'Berkontribusi positif bagi kemajuan bangsa'
+                ]
+            };
+
+            // Update selected tags
+            praktikPedagogik.addEventListener('change', function() {
+                const selected = Array.from(this.selectedOptions).map(opt => opt.value);
+                selectedTags.innerHTML = '';
+                selected.forEach(val => {
+                    const tag = document.createElement('span');
+                    tag.className = 'tag';
+                    tag.innerHTML = `${val} <i class="fas fa-times" data-value="${val}"></i>`;
+                    tag.querySelector('i').addEventListener('click', function() {
+                        const option = Array.from(praktikPedagogik.options).find(o => o.value === this.dataset.value);
+                        if (option) option.selected = false;
+                        praktikPedagogik.dispatchEvent(new Event('change'));
+                    });
+                    selectedTags.appendChild(tag);
+                });
+            });
+
+            // Fungsi untuk build prompt ke AI
+            function buildPrompt(data) {
+                const tema = data.temaKbc;
+                const pedagogikList = data.praktikPedagogik;
+                const pedagogikStr = pedagogikList.join(', ');
+                const namaEkskul = data.namaEkskul;
+                const madrasah = data.namaMadrasah;
+
+                return `Anda adalah asisten AI yang membantu membuat Rencana Kegiatan Ekstrakurikuler (RKE) untuk madrasah. 
+                Buatkan konten untuk RKE dengan data berikut:
+                - Nama Ekstrakurikuler: ${namaEkskul}
+                - Nama Madrasah: ${madrasah}
+                - Tema KBC: ${tema}
+                - Praktik Pedagogik: ${pedagogikStr}
+
+                Tolong buatkan:
+                1. "Proses Belajar" - deskripsi proses belajar yang menggunakan pendekatan ${pedagogikStr} yang berpusat pada peserta didik. Kegiatan dirancang secara interaktif dengan menggabungkan teori dan praktik.
+                2. "Alur Pembelajaran" untuk 4 tahap:
+                   - Aktivitas: deskripsi aktivitas pembelajaran yang membangun motivasi dan minat terhadap tema "${tema}"
+                   - Refleksi: deskripsi kegiatan refleksi di akhir sesi
+                   - Konsep: deskripsi pemahaman konsep tentang "${tema}" dengan metode ${pedagogikStr}
+                   - Aplikasi: deskripsi penerapan pengetahuan dan keterampilan dalam proyek nyata
+
+                Gunakan bahasa Indonesia yang baik, benar, dan formal. Setiap bagian maksimal 3-4 kalimat.`;
+            }
+
+            // Fungsi untuk memanggil API Groq
+           // Perbaikan fungsi untuk memastikan komunikasi API stabil
+async function callGroqAPI(apiKey, prompt) {
+    const url = "https://api.groq.com/openai/v1/chat/completions";
+
+    const response = await fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+            model: GROQ_MODEL,
+            messages: [{ role: "user", content: prompt }],
+            temperature: 0.7
+        })
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error?.message || 'Gagal memanggil API Groq');
+    }
+
+    const data = await response.json();
+    return data.choices[0].message.content;
+}
+
+// Update fungsi generateOutputWithAI agar lebih rapi
+async function generateOutputWithAI(data, apiKey) {
+    const prompt = buildPrompt(data);
+    
+    try {
+        loadingStatus.textContent = '⏳ Menghubungi API Groq...';
+        const aiResponse = await callGroqAPI(apiKey, prompt);
+        loadingStatus.textContent = '✅ AI merespons! Memproses hasil...';
+        
+        // Return langsung hasil yang diparse
+        return parseAIResponse(aiResponse); 
+    } catch (error) {
+        console.error('Error:', error);
+        throw error; // Lempar error ke btnOk agar notifikasi error muncul
+    }
+}
+            
+
+            // Parse AI response untuk mendapatkan 4 bagian
+            function parseAIResponse(aiText) {
+                // Default values jika parsing gagal
+                let prosesBelajar = '';
+                let alurAktivitas = '';
+                let alurRefleksi = '';
+                let alurKonsep = '';
+                let alurAplikasi = '';
+
+                // Coba parsing berdasarkan keyword
+                const parts = aiText.split(/\d+\.\s*/);
+                
+                if (parts.length >= 5) {
+                    // Format dengan angka
+                    prosesBelajar = parts[1]?.trim() || '';
+                    alurAktivitas = parts[2]?.trim() || '';
+                    alurRefleksi = parts[3]?.trim() || '';
+                    alurKonsep = parts[4]?.trim() || '';
+                    alurAplikasi = parts[5]?.trim() || '';
+                } else {
+                    // Fallback: cari berdasarkan keyword
+                    const keywords = ['proses belajar', 'aktivitas', 'refleksi', 'konsep', 'aplikasi'];
+                    let currentText = aiText;
+                    
+                    for (let i = 0; i < keywords.length; i++) {
+                        const keyword = keywords[i];
+                        const nextKeyword = i < keywords.length - 1 ? keywords[i + 1] : null;
+                        let startIdx = currentText.toLowerCase().indexOf(keyword);
+                        
+                        if (startIdx !== -1) {
+                            let endIdx = nextKeyword ? currentText.toLowerCase().indexOf(nextKeyword, startIdx + keyword.length) : currentText.length;
+                            if (endIdx === -1) endIdx = currentText.length;
+                            
+                            let content = currentText.substring(startIdx + keyword.length, endIdx).trim();
+                            // Hapus tanda baca di awal
+                            content = content.replace(/^[:.\s]+/, '');
+                            
+                            if (i === 0) prosesBelajar = content;
+                            else if (i === 1) alurAktivitas = content;
+                            else if (i === 2) alurRefleksi = content;
+                            else if (i === 3) alurKonsep = content;
+                            else if (i === 4) alurAplikasi = content;
+                        }
+                    }
+                }
+
+                // Jika masih kosong, gunakan default
+                if (!prosesBelajar) {
+                    prosesBelajar = `Proses belajar ${formData.namaEkskul} menggunakan pendekatan ${formData.praktikPedagogik.join(', ')} yang berpusat pada peserta didik. Kegiatan dirancang secara interaktif dengan menggabungkan teori dan praktik, serta memanfaatkan lingkungan madrasah sebagai sumber belajar.`;
+                }
+                if (!alurAktivitas) {
+                    alurAktivitas = `Aktivitas pembelajaran dimulai dengan pembukaan yang membangun motivasi dan minat peserta didik terhadap tema "${formData.temaKbc}". Dilanjutkan dengan eksplorasi konsep melalui diskusi kelompok, demonstrasi, dan simulasi.`;
+                }
+                if (!alurRefleksi) {
+                    alurRefleksi = `Setiap sesi diakhiri dengan kegiatan refleksi di mana peserta didik diminta untuk merenungkan pengalaman belajar, mengidentifikasi hal-hal yang telah dipahami, serta kendala yang dihadapi.`;
+                }
+                if (!alurKonsep) {
+                    alurKonsep = `Pemahaman konsep tentang "${formData.temaKbc}" disampaikan secara bertahap melalui metode ${formData.praktikPedagogik.join(', ')}. Peserta didik diajak untuk mengaitkan konsep dengan kehidupan nyata.`;
+                }
+                if (!alurAplikasi) {
+                    alurAplikasi = `Peserta didik menerapkan pengetahuan dan keterampilan yang telah dipelajari dalam proyek nyata atau simulasi yang relevan dengan tema "${formData.temaKbc}".`;
+                }
+
+                return { prosesBelajar, alurAktivitas, alurRefleksi, alurKonsep, alurAplikasi };
+            }
+
+            // Generate output dengan AI
+            async function generateOutputWithAI(data, apiKey) {
+                const prompt = buildPrompt(data);
+                let aiResponse = '';
+
+                try {
+                    loadingStatus.textContent = '⏳ Mengirim permintaan ke AI...';
+                    aiResponse = await callGroqAPI(apiKey, prompt);
+                    loadingStatus.textContent = '✅ AI merespons! Memproses hasil...';
+                } catch (error) {
+                    loadingStatus.textContent = '⚠️ Gagal memanggil AI, menggunakan konten default...';
+                    console.error('Error calling Groq API:', error);
+                    // Gunakan konten default jika API gagal
+                    aiResponse = '';
+                }
+
+                // Parse AI response
+                const parsed = parseAIResponse(aiResponse);
+                
+                // Gunakan data dari form
+                const tema = data.temaKbc;
+                const pedagogikList = data.praktikPedagogik;
+                const pedagogikStr = pedagogikList.join(', ');
+                const namaEkskul = data.namaEkskul;
+                const madrasah = data.namaMadrasah;
+                const kepala = data.kepalaMadrasah;
+                const nipKepala = data.nipKepala;
+                const pembina = data.namaPembina;
+                const nipPembina = data.nipPembina;
+                const materiList = materiKBC[tema] || ['Materi integrasi KBC'];
+
+                const materiHtml = materiList.map(m => `<li>${m}</li>`).join('');
+
+                // Build HTML output
+                return `
+                    <div class="rke-title">RENCANA KEGIATAN EKSTRAKURIKULER</div>
+                    <div class="rke-subtitle">${namaEkskul.toUpperCase()}</div>
+                    <div class="rke-subtitle-2">${madrasah.toUpperCase()}</div>
+
+                    <div class="divider-line"></div>
+
+                    <table class="rke-table">
+                        <tr>
+                            <td class="label-cell"><strong>Iklim/Budaya Madrasah</strong></td>
+                            <td class="value-cell"><strong>:</strong> ${namaEkskul} (Latihan Rutin ${namaEkskul}, Religi, Disiplin, Kreatif)</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell"><strong>Topik Panca Cinta</strong></td>
+                            <td class="value-cell"><strong>:</strong> ${tema}</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell"><strong>Materi Integrasi KBC</strong></td>
+                            <td class="value-cell">
+                                <strong>:</strong>
+                                <ul class="materi-list">
+                                    ${materiHtml}
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell"><strong>Metode</strong></td>
+                            <td class="value-cell"><strong>:</strong> ${pedagogikStr}</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell"><strong>Proses Belajar</strong></td>
+                            <td class="value-cell value-cell-ai"><strong>:</strong> <span class="ai-generated">${parsed.prosesBelajar}</span></td>
+                        </tr>
+                    </table>
+
+                    <div style="margin-top: 15px;">
+                        <table class="alur-table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Aktivitas</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="no-col"><strong>1</strong></td>
+                                    <td class="aktivitas-col"><strong>Aktivitas</strong></td>
+                                    <td class="keterangan-col"><span class="ai-generated">${parsed.alurAktivitas}</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="no-col"><strong>2</strong></td>
+                                    <td class="aktivitas-col"><strong>Refleksi</strong></td>
+                                    <td class="keterangan-col"><span class="ai-generated">${parsed.alurRefleksi}</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="no-col"><strong>3</strong></td>
+                                    <td class="aktivitas-col"><strong>Konsep</strong></td>
+                                    <td class="keterangan-col"><span class="ai-generated">${parsed.alurKonsep}</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="no-col"><strong>4</strong></td>
+                                    <td class="aktivitas-col"><strong>Aplikasi</strong></td>
+                                    <td class="keterangan-col"><span class="ai-generated">${parsed.alurAplikasi}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="tanggal">
+                        <strong>${madrasah}</strong>, ${new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'})}
+                    </div>
+
+                    <div class="signature-area">
+                        <div class="signature-block">
+                            <div>Mengetahui,</div>
+                            <div><strong>Kepala ${madrasah}</strong></div>
+                            <div class="sign-line">${kepala}</div>
+                            <div class="nip-line">NIP. ${nipKepala}</div>
+                        </div>
+                        <div class="signature-block">
+                            <div>&nbsp;</div>
+                            <div><strong>Koordinator Kokurikuler</strong></div>
+                            <div class="sign-line">${pembina}</div>
+                            <div class="nip-line">NIP. ${nipPembina}</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; font-size: 10px; color: #999; text-align: center; border-top: 1px solid #ddd; padding-top: 10px;">
+                        Dokumen ini digenerate secara otomatis oleh Generate RKE dengan AI Groq
+                    </div>
+                `;
+            }
+
+            // Fungsi untuk menampilkan notifikasi
+            function showNotification(message, isSuccess = true) {
+                notifMessage.textContent = message;
+                notification.className = 'notification show';
+                notification.style.background = isSuccess ? '#1a5a32' : '#c0392b';
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                    notification.style.display = 'none';
+                }, 3000);
+                notification.style.display = 'block';
+            }
+
+            // Fungsi untuk download Word (DOCX)
+            function downloadWord(htmlContent, filename) {
+                const wordContent = `
+                    <html xmlns:o='urn:schemas-microsoft-com:office:office' 
+                          xmlns:w='urn:schemas-microsoft-com:office:word' 
+                          xmlns='http://www.w3.org/TR/REC-html40'>
+                    <head>
+                        <meta charset="utf-8">
+                        <title>RKE</title>
+                        <!--[if gte mso 9]>
+                        <xml>
+                            <w:WordDocument>
+                                <w:View>Print</w:View>
+                                <w:Zoom>100</w:Zoom>
+                            </w:WordDocument>
+                        </xml>
+                        <![endif]-->
+                        <style>
+                            body {
+                                font-family: 'Times New Roman', serif;
+                                font-size: 12pt;
+                                margin: 1.5cm;
+                                line-height: 1.5;
+                            }
+                            .rke-title {
+                                text-align: center;
+                                font-size: 16pt;
+                                font-weight: bold;
+                                text-transform: uppercase;
+                                margin-bottom: 2pt;
+                            }
+                            .rke-subtitle {
+                                text-align: center;
+                                font-size: 14pt;
+                                font-weight: bold;
+                                text-transform: uppercase;
+                                margin-bottom: 10pt;
+                            }
+                            .rke-subtitle-2 {
+                                text-align: center;
+                                font-size: 13pt;
+                                font-weight: bold;
+                                text-transform: uppercase;
+                                margin-bottom: 15pt;
+                            }
+                            .rke-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin: 8pt 0;
+                                font-size: 11pt;
+                            }
+                            .rke-table td {
+                                border: 1px solid #000000;
+                                padding: 5pt 8pt;
+                                vertical-align: top;
+                            }
+                            .rke-table .label-cell {
+                                font-weight: bold;
+                                width: 22%;
+                                background-color: #f5faf5;
+                            }
+                            .rke-table .value-cell {
+                                width: 78%;
+                            }
+                            .materi-list {
+                                padding-left: 18pt;
+                                margin: 4pt 0;
+                                list-style-type: disc;
+                            }
+                            .materi-list li {
+                                margin-bottom: 2pt;
+                            }
+                            .alur-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin: 10pt 0;
+                                font-size: 11pt;
+                            }
+                            .alur-table th {
+                                border: 1px solid #000000;
+                                padding: 5pt 8pt;
+                                background-color: #1a5a32;
+                                color: #ffffff;
+                                font-weight: bold;
+                                text-align: center;
+                            }
+                            .alur-table td {
+                                border: 1px solid #000000;
+                                padding: 5pt 8pt;
+                                vertical-align: top;
+                            }
+                            .alur-table .no-col {
+                                width: 8%;
+                                text-align: center;
+                                font-weight: bold;
+                            }
+                            .alur-table .aktivitas-col {
+                                width: 20%;
+                                font-weight: bold;
+                            }
+                            .alur-table .keterangan-col {
+                                width: 72%;
+                            }
+                            .tanggal {
+                                text-align: right;
+                                margin-bottom: 12pt;
+                                font-size: 11pt;
+                            }
+                            .signature-area {
+                                margin-top: 30pt;
+                                display: flex;
+                                justify-content: space-between;
+                                padding: 0 10pt;
+                            }
+                            .signature-block {
+                                text-align: center;
+                                min-width: 150pt;
+                            }
+                            .signature-block .sign-line {
+                                margin-top: 40pt;
+                                border-top: 1px solid #000000;
+                                padding-top: 4pt;
+                                font-weight: bold;
+                            }
+                            .signature-block .nip-line {
+                                font-size: 10pt;
+                                color: #333;
+                            }
+                            .divider-line {
+                                border-top: 2px dashed #1a5a32;
+                                margin: 6pt 0;
+                            }
+                            .ai-generated {
+                                background: #f0f7f0;
+                                padding: 1pt 4pt;
+                                font-style: italic;
+                            }
+                            .value-cell-ai {
+                                font-style: italic;
+                                color: #2d6a4f;
+                            }
+                            .footer-note {
+                                margin-top: 15pt;
+                                font-size: 8pt;
+                                color: #999;
+                                text-align: center;
+                                border-top: 1px solid #ddd;
+                                padding-top: 8pt;
+                            }
+                            @page {
+                                size: A4;
+                                margin: 1.5cm;
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        ${htmlContent}
+                    </body>
+                    </html>
+                `;
+
+                const blob = new Blob([wordContent], {
+                    type: 'application/msword;charset=utf-8'
+                });
+                saveAs(blob, filename);
+            }
+
+            // Event listener untuk tombol Proses
+            btnProses.addEventListener('click', function() {
+                const selectedPedagogik = Array.from(praktikPedagogik.selectedOptions).map(opt => opt.value);
+                
+                formData = {
+                    namaEkskul: document.getElementById('namaEkskul').value.trim(),
+                    namaMadrasah: document.getElementById('namaMadrasah').value.trim(),
+                    kepalaMadrasah: document.getElementById('kepalaMadrasah').value.trim(),
+                    nipKepala: document.getElementById('nipKepala').value.trim(),
+                    namaPembina: document.getElementById('namaPembina').value.trim(),
+                    nipPembina: document.getElementById('nipPembina').value.trim(),
+                    temaKbc: document.getElementById('temaKbc').value,
+                    praktikPedagogik: selectedPedagogik
+                };
+
+                // Validasi
+                for (let key in formData) {
+                    if (key === 'praktikPedagogik') {
+                        if (formData[key].length === 0) {
+                            showNotification('Pilih minimal satu Praktik Pedagogik!', false);
+                            return;
+                        }
+                        continue;
+                    }
+                    if (typeof formData[key] === 'string' && formData[key].trim() === '') {
+                        showNotification('Harap lengkapi semua data!', false);
+                        return;
+                    }
+                }
+
+                apiModal.style.display = 'flex';
+                apiKeyInput.value = '';
+                apiError.classList.remove('show');
+                setTimeout(() => apiKeyInput.focus(), 100);
+            });
+
+            // Event listener tombol OK di modal
+            btnOk.addEventListener('click', async function() {
+                const apiKey = apiKeyInput.value.trim();
+                if (apiKey === '') {
+                    showNotification('API Key harus diisi!', false);
+                    return;
+                }
+
+                apiModal.style.display = 'none';
+                loadingOverlay.classList.add('active');
+                loadingStatus.textContent = '⏳ Menghubungi API Groq...';
+                
+                // Reset progress bar animation
+                const progressBar = document.querySelector('.loading-progress-bar');
+                progressBar.style.animation = 'none';
+                setTimeout(() => {
+                    progressBar.style.animation = 'progress 2.8s ease-in-out forwards';
+                }, 50);
+
+                try {
+                    const outputHtml = await generateOutputWithAI(formData, apiKey);
+                    
+                    // Tambahkan delay kecil untuk efek loading
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    
+                    outputContent.innerHTML = outputHtml;
+                    loadingOverlay.classList.remove('active');
+                    outputPage.classList.add('active');
+                    
+                    setTimeout(() => {
+                        document.getElementById('outputScroll').scrollTop = 0;
+                    }, 100);
+
+                    form.style.display = 'none';
+                    showNotification('RKE berhasil digenerate dengan AI Groq!', true);
+                    
+                } catch (error) {
+                    loadingOverlay.classList.remove('active');
+                    showNotification('Error: ' + error.message, false);
+                    console.error('Error:', error);
+                }
+            });
+
+            // Event listener tombol Batal di modal
+            btnBatal.addEventListener('click', function() {
+                apiModal.style.display = 'none';
+                apiError.classList.remove('show');
+            });
+
+            window.addEventListener('click', function(e) {
+                if (e.target === apiModal) {
+                    apiModal.style.display = 'none';
+                    apiError.classList.remove('show');
+                }
+            });
+
+            // Tombol Kembali
+            btnBack.addEventListener('click', function() {
+                outputPage.classList.remove('active');
+                form.style.display = 'block';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Tombol Download PDF
+            btnDownloadPdf.addEventListener('click', function() {
+                const element = document.getElementById('outputContent');
+                const namaEkskul = formData.namaEkskul || 'ekskul';
+                const opt = {
+                    margin:       12,
+                    filename:     `RKE_${namaEkskul}_${new Date().toISOString().slice(0,10)}.pdf`,
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { 
+                        scale: 2, 
+                        letterRendering: true, 
+                        useCORS: true,
+                        logging: false
+                    },
+                    jsPDF:        { 
+                        unit: 'mm', 
+                        format: 'a4', 
+                        orientation: 'portrait' 
+                    },
+                    pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+                };
+                
+                btnDownloadPdf.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+                btnDownloadPdf.disabled = true;
+                
+                html2pdf().set(opt).from(element).save().then(function() {
+                    btnDownloadPdf.innerHTML = '<i class="fas fa-file-pdf"></i> Unduh PDF';
+                    btnDownloadPdf.disabled = false;
+                    showNotification('PDF berhasil diunduh!', true);
+                }).catch(function() {
+                    btnDownloadPdf.innerHTML = '<i class="fas fa-file-pdf"></i> Unduh PDF';
+                    btnDownloadPdf.disabled = false;
+                    showNotification('Gagal mengunduh PDF. Silakan coba lagi.', false);
+                });
+            });
+
+            // Tombol Download Word
+            btnDownloadWord.addEventListener('click', function() {
+                const htmlContent = document.getElementById('outputContent').innerHTML;
+                const namaEkskul = formData.namaEkskul || 'ekskul';
+                const filename = `RKE_${namaEkskul}_${new Date().toISOString().slice(0,10)}.doc`;
+                
+                btnDownloadWord.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+                btnDownloadWord.disabled = true;
+                
+                try {
+                    downloadWord(htmlContent, filename);
+                    btnDownloadWord.innerHTML = '<i class="fas fa-file-word"></i> Unduh Word';
+                    btnDownloadWord.disabled = false;
+                    showNotification('Word berhasil diunduh!', true);
+                } catch(e) {
+                    btnDownloadWord.innerHTML = '<i class="fas fa-file-word"></i> Unduh Word';
+                    btnDownloadWord.disabled = false;
+                    showNotification('Gagal mengunduh Word. Silakan coba lagi.', false);
+                }
+            });
+
+            // Enter key pada input API Key
+            apiKeyInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    btnOk.click();
+                }
+            });
+
+            // Enter key pada form fields untuk submit
+            document.querySelectorAll('#ekskulForm input, #ekskulForm select:not([multiple])').forEach(function(el) {
+                el.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        btnProses.click();
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

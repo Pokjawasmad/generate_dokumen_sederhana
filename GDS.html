@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GENERATE DOK SEDERHANA MTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+
+<style>
+  :root{
+    --navy: #16233F;
+    --paper: #F7F2E7;
+    --gold: #C9A227;
+    --ink: #1B2A4A;
+    --line-paper: rgba(247,242,231,0.16);
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background: var(--navy); color: var(--paper); font-family: 'Plus Jakarta Sans', sans-serif; }
+  .stage{ max-width: 1180px; margin: 0 auto; padding: 40px 28px; }
+  .view{ display:none; }
+  .view.active{ display:block; animation: rise .45s ease both; }
+  @keyframes rise{ from{ opacity:0; transform: translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  /* Header Presisi sesuai permintaan */
+  .header-container {
+    text-align: center;
+    margin-bottom: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .top-eyebrow {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 1.5cm; /* Jarak atas 1,5cm */
+  }
+  .main-title {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--paper);
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.6), 0 0 1px rgba(255,255,255,0.1); /* Efek timbul */
+    margin: 0 0 1em 0; /* Jarak 1 spasi ke bawah */
+  }
+  .user-info {
+    font-size: 12px;
+    color: rgba(247,242,231,0.7);
+    font-weight: normal;
+    letter-spacing: 0.05em;
+  }
+
+  /* Rack & Folder tetap seperti aslinya */
+  .rack{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .folder{ background: var(--paper); border-radius: 4px 14px 14px 14px; padding: 28px; text-align:left; cursor:pointer; border: none; position: relative; color: var(--ink); }
+  .folder:hover{ transform: translateY(-6px); }
+  .back{ background:none; border: 1px solid var(--line-paper); color: var(--paper); padding: 9px 16px; border-radius: 8px; cursor:pointer; }
+  .placeholder{ border: 1px dashed var(--line-paper); border-radius: 14px; padding: 48px; text-align:center; }
+  .link-btn { display: inline-flex; background-color: var(--gold); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <!-- HOME VIEW -->
+  <div id="view-home" class="view active">
+    <header class="header-container">
+        <div class="top-eyebrow">Generate Dokumen Sederhana</div>
+        <h1 class="main-title">Generate Dokumen dalam satu tempat</h1>
+        <div class="user-info">anangmaulana02@pokjawasmad_Kemenag_Kuningan 2026</div>
+    </header>
+
+    <div class="rack">
+      <button class="folder" onclick="showView('view-intra')"><h3>RPP Intrakurikuler</h3></button>
+      <button class="folder" onclick="showView('view-koku')"><h3>RPP Kokurikuler</h3></button>
+      <button class="folder" onclick="showView('view-ekstrakurikuler')"><h3>RPP Ekstrakurikuler</h3></button>
+      <button class="folder" onclick="showView('view-kurma')"><h3>Dokumen KURMA</h3></button>
+    </div>
+  </div>
+
+  <!-- VIEW JALUR (NAVIGASI) -->
+  <div id="view-intra" class="view"><button class="back" onclick="showView('view-home')">Kembali</button><div class="placeholder"><a href="..." class="link-btn">Buka Aplikasi RPP Intrakurikuler</a></div></div>
+  <div id="view-koku" class="view"><button class="back" onclick="showView('view-home')">Kembali</button><div class="placeholder"><a href="modul_kokurikuler.html" class="link-btn">Buka Modul Kokurikuler</a></div></div>
+  <div id="view-ekstrakurikuler" class="view"><button class="back" onclick="showView('view-home')">Kembali</button><div class="placeholder"><a href="Generate RKE.html" class="link-btn">Buka Aplikasi RKE</a></div></div>
+  <div id="view-kurma" class="view"><button class="back" onclick="showView('view-home')">Kembali</button><div class="placeholder"><a href="GKM.html" class="link-btn">Buka Aplikasi GKM</a></div></div>
+</div>
+
+<script>
+  function showView(id){
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+</script>
+</body>
+</html>
