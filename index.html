@@ -5,25 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GENERATE DOK SEDERHANA MTS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
 
 <style>
   :root{
-    --navy: #16233F;
+    --kemenag-green: #015C32; /* Hijau gelap elegan khas Kemenag */
     --paper: #F7F2E7;
     --gold: #C9A227;
     --ink: #1B2A4A;
-    --line-paper: rgba(247,242,231,0.16);
+    --line-paper: rgba(247,242,231,0.25);
   }
   *{box-sizing:border-box;}
-  body{ margin:0; background: var(--navy); color: var(--paper); font-family: 'Plus Jakarta Sans', sans-serif; }
+  body{ margin:0; padding-bottom: 80px; background: var(--kemenag-green); color: var(--paper); font-family: 'Plus Jakarta Sans', sans-serif; }
   .stage{ max-width: 1180px; margin: 0 auto; padding: 40px 28px; }
   .view{ display:none; }
   .view.active{ display:block; animation: rise .45s ease both; }
   @keyframes rise{ from{ opacity:0; transform: translateY(10px);} to{opacity:1; transform:translateY(0);} }
 
-  /* Header Presisi sesuai permintaan */
+  /* Header Presisi dan Elegan */
   .header-container {
     text-align: center;
     margin-bottom: 40px;
@@ -32,36 +32,81 @@
     align-items: center;
     width: 100%;
   }
-  .top-eyebrow {
-    font-size: 16px;
-    font-weight: bold;
-    color: var(--gold);
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    margin-bottom: 1.5cm; /* Jarak atas 1,5cm */
-  }
+  
+  /* "Generate Dokumen Sederhana" diperbesar menjadi judul utama */
   .main-title {
     font-family: 'Fraunces', serif;
-    font-size: 28px;
-    font-weight: bold;
-    color: var(--paper);
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.6), 0 0 1px rgba(255,255,255,0.1); /* Efek timbul */
-    margin: 0 0 1em 0; /* Jarak 1 spasi ke bawah */
-  }
-  .user-info {
-    font-size: 12px;
-    color: rgba(247,242,231,0.7);
-    font-weight: normal;
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase;
     letter-spacing: 0.05em;
+    margin-top: 1.2cm;
+    margin-bottom: 8px; /* Jarak presisi ke subtitle */
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
   }
 
-  /* Rack & Folder tetap seperti aslinya */
+  /* "Generate Dokumen dalam satu tempat" diperkecil menjadi subtitle elegan */
+  .sub-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--paper);
+    text-transform: uppercase;
+    letter-spacing: 0.18em; /* Spasi antar huruf agar terlihat premium */
+    opacity: 0.9;
+    margin: 0 0 2em 0;
+  }
+
+  /* Rack & Folder */
   .rack{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-  .folder{ background: var(--paper); border-radius: 4px 14px 14px 14px; padding: 28px; text-align:left; cursor:pointer; border: none; position: relative; color: var(--ink); }
-  .folder:hover{ transform: translateY(-6px); }
-  .back{ background:none; border: 1px solid var(--line-paper); color: var(--paper); padding: 9px 16px; border-radius: 8px; cursor:pointer; }
+  .folder{ background: var(--paper); border-radius: 4px 14px 14px 14px; padding: 28px; text-align:left; cursor:pointer; border: none; position: relative; color: var(--ink); box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: transform 0.2s ease; }
+  .folder:hover{ transform: translateY(-6px); box-shadow: 0 8px 15px rgba(0,0,0,0.15); }
+  .back{ background:none; border: 1px solid var(--line-paper); color: var(--paper); padding: 9px 16px; border-radius: 8px; cursor:pointer; transition: background 0.2s ease; }
+  .back:hover{ background: rgba(247,242,231,0.1); }
   .placeholder{ border: 1px dashed var(--line-paper); border-radius: 14px; padding: 48px; text-align:center; }
   .link-btn { display: inline-flex; background-color: var(--gold); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-top: 20px; }
+
+  /* --- FOOTER STATIS --- */
+  .footer-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: var(--gold);
+    color: var(--kemenag-green); /* Menyesuaikan dengan hijau Kemenag */
+    padding: 12px 10px;
+    z-index: 1000;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+  }
+
+  .footer-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px; 
+    width: 100%;
+  }
+
+  .footer-line-top {
+    font-size: 14px;
+    font-weight: 700; 
+    letter-spacing: 0.02em;
+  }
+
+  .footer-line-bottom {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  
+  /* Responsivitas untuk layar HP agar tetap rapi */
+  @media (max-width: 768px) {
+    .main-title { font-size: 24px; margin-top: 0.8cm; }
+    .sub-title { font-size: 11px; letter-spacing: 0.12em; }
+    .rack { grid-template-columns: 1fr; } /* Menjadi 1 kolom di HP */
+    .footer-line-top { font-size: 12px; text-align: center; }
+    .footer-line-bottom { font-size: 11px; text-align: center; }
+  }
 </style>
 </head>
 <body>
@@ -70,9 +115,8 @@
   <!-- HOME VIEW -->
   <div id="view-home" class="view active">
     <header class="header-container">
-        <div class="top-eyebrow">Generate Dokumen Sederhana</div>
-        <h1 class="main-title">Generate Dokumen dalam satu tempat</h1>
-        <div class="user-info">anangmaulana02@pokjawasmad_Kemenag_Kuningan 2026</div>
+        <h1 class="main-title">Generate Dokumen Sederhana</h1>
+        <div class="sub-title">Generate Dokumen dalam satu tempat</div>
     </header>
 
     <div class="rack">
@@ -83,20 +127,45 @@
     </div>
   </div>
 
-  <!-- VIEW JALUR (NAVIGASI) -->
+  <!-- VIEW JALUR (NAVIGASI) DENGAN LINK YANG SUDAH DIAKTIFKAN -->
   <div id="view-intra" class="view">
     <button class="back" onclick="showView('view-home')">Kembali</button>
     <div class="placeholder">
       <a href="https://script.google.com/macros/s/AKfycbxLt4e2YrVJDczbXte64xBZItpej2hoSaFPt8RtGDuIM2IZNIhIo5LqlKqb50aBdqkQDw/exec" 
    target="_blank" 
    rel="noopener noreferrer" 
-   class="link-btn">Buka Aplikasi Modul Intrakurikuler</a>
+      <a href="..." class="link-btn">Buka Aplikasi Modul Intrakurikuler</a>
     </div>
   </div>
   
-  <div id="view-koku" class="view"><button class="back" onclick="showView('view-home')">Kembali</button><div class="placeholder"><a href="modul_kokurikuler.html" class="link-btn">Buka Modul Kokurikuler</a></div></div>
-  <div id="view-ekstrakurikuler" class="view"><button class="back" onclick="showView('view-home')">Kembali</button><div class="placeholder"><a href="Generate RKE.html" class="link-btn">Buka Aplikasi RKE</a></div></div>
-  <div id="view-kurma" class="view"><button class="back" onclick="showView('view-home')">Kembali</button><div class="placeholder"><a href="GKM.html" class="link-btn">Buka Aplikasi GKM</a></div></div>
+  <div id="view-koku" class="view">
+    <button class="back" onclick="showView('view-home')">Kembali</button>
+    <div class="placeholder">
+      <a href="modul_kokurikuler.html" class="link-btn">Buka Modul Kokurikuler</a>
+    </div>
+  </div>
+  
+  <div id="view-ekstrakurikuler" class="view">
+    <button class="back" onclick="showView('view-home')">Kembali</button>
+    <div class="placeholder">
+      <a href="Generate RKE.html" class="link-btn">Buka Aplikasi Modul Ekstrakurikuler</a>
+    </div>
+  </div>
+  
+  <div id="view-kurma" class="view">
+    <button class="back" onclick="showView('view-home')">Kembali</button>
+    <div class="placeholder">
+      <a href="GKM.html" class="link-btn">Buka Aplikasi GKM</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER TEXT STATIS (POSISI ATAS BAWAH SIMETRIS) -->
+<div class="footer-container">
+  <div class="footer-text">
+    <span class="footer-line-top">anangmaulana02@Pokjawasmad_KEMENAG_Kuningan 2026</span>
+    <span class="footer-line-bottom">Apabila mengalami kendala dalam menjalankan aplikasi ini silahkan Hubungi : 085797323331</span>
+  </div>
 </div>
 
 <script>
